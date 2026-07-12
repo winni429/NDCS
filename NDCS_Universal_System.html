@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NDCS Universal Phygital Care System</title>
+    <style>
+        :root {
+            --ndcs-blue-primary: #0288D1;
+            --ndcs-blue-dark: #01579B;
+            --ndcs-blue-light: #E1F5FE;
+            --success-green: #2E7D32;
+            --alert-orange: #EF6C00;
+            --bg-light: #F6F9FC;
+            --card-shadow: 0 8px 24px rgba(1, 87, 155, 0.06);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #ECEFF1;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        /* Left Side: Academic HCD Mapping Panel */
+        .academic-panel {
+            width: 440px;
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 25px;
+            box-sizing: border-box;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            height: 780px;
+            overflow-y: auto;
+        }
+
+        /* Right Side: Phone Shell Emulator */
+        .phone-shell {
+            width: 385px;
+            height: 780px;
+            background: #ffffff;
+            border: 12px solid #263238;
+            border-radius: 45px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.18);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phone-screen {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            background-color: var(--bg-light);
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        .phone-screen.active {
+            display: flex;
+        }
+
+        /* Top App Bar */
+        .app-bar {
+            background-color: var(--ndcs-blue-dark);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 10px rgba(1, 57, 155, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* Process Unified Cards */
+        .process-card {
+            background: white;
+            border-radius: 18px;
+            padding: 18px;
+            margin: 15px;
+            box-shadow: var(--card-shadow);
+            border-left: 5px solid var(--ndcs-blue-primary);
+            position: relative;
+        }
+
+        .btn-primary {
+            background-color: var(--ndcs-blue-primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 15px;
+            text-align: center;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(2, 136, 209, 0.25);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--ndcs-blue-dark);
+        }
+
+        /* Senior Accessible Mode Typography Scaling */
+        .senior-accessible-mode {
+            font-size: 21px !important;
+        }
+        .senior-accessible-mode .process-card {
+            padding: 24px !important;
+        }
+        .senior-accessible-mode .btn-primary {
+            font-size: 20px !important;
+            padding: 18px !important;
+        }
+
+        /* Immersive 3D AR Wayfinding Canvas */
+        .ar-camera-view {
+            flex: 1;
+            background: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.1)), url('https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&q=80&w=600') center/cover;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        /* Native 3D Perspective Virtual Light Ribbon Effect */
+        .ar-3d-ribbon-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            perspective: 150px;
+            pointer-events: none;
+        }
+
+        .ar-3d-ribbon-path {
+            position: absolute;
+            bottom: -20px;
+            left: 20%;
+            width: 60%;
+            height: 380px;
+            background: linear-gradient(0deg, rgba(2,136,209,0.8) 0%, rgba(0,184,212,0.4) 70%, rgba(0,184,212,0) 100%);
+            box-shadow: 0 0 30px rgba(2,136,209,0.9), 0 0 60px rgba(0,184,212,0.6);
+            transform: rotateX(75deg);
+            transform-origin: bottom center;
+            border-radius: 40px;
+            animation: ribbonMove 2s infinite linear;
+        }
+
+        @keyframes ribbonMove {
+            0% { background-position: 0 0; opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { background-position: 0 100%; opacity: 0.7; }
+        }
+
+        .floating-card {
+            background: rgba(255, 255, 255, 0.96);
+            padding: 16px;
+            border-radius: 18px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border-left: 6px solid var(--ndcs-blue-dark);
+        }
+
+        /* Proactive Automated Handoff Trigger Popup */
+        .dispatch-popup {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(1, 87, 155, 0.65);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .dispatch-card {
+            background: white;
+            padding: 25px;
+            border-radius: 24px;
+            text-align: center;
+            border-top: 8px solid var(--alert-orange);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        .debug-tag {
+            background: #e2e8f0;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .debug-tag.active {
+            background: var(--ndcs-blue-dark);
+            color: white;
+            box-shadow: 0 2px 6px rgba(1, 57, 155, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Left Side: Professional Academic Blueprint Panel -->
+    <div class="academic-panel">
+        <h2 style="color: var(--ndcs-blue-dark); margin-top:0;">HCD Mapping Controller</h2>
+        <p style="font-size:13px; color:#666;">Demonstrate how the universal digital system resolves all workflow, staff scheduling, and wayfinding breakpoints in a counter-lite environment.</p>
+        
+        <div style="margin-bottom: 25px;">
+            <h4 style="margin:5px 0; color:#444;">SCENARIO & TERMINAL MANAGER</h4>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="debug-tag active" id="tag-p" onclick="devSwitch('patient-pre')">1. Patient Intake</button>
+                <button class="debug-tag" id="tag-q" onclick="devSwitch('patient-queue')">2. Wait Zone</button>
+                <button class="debug-tag" id="tag-ar" onclick="devSwitch('patient-ar-nav')">3. Immersive AR Path</button>
+                <button class="debug-tag" id="tag-d" onclick="devSwitch('doctor-desk')">4. Doctor Portal</button>
+                <button class="debug-tag" id="tag-s" onclick="devSwitch('staff-tablet')">5. Concierge Screen</button>
+                <button class="debug-tag" id="tag-po" onclick="devSwitch('patient-post')">6. Checkout Package</button>
+            </div>
+        </div>
+        <hr style="border:1px solid #f1f1f1;">
+        
+        <div style="background:var(--ndcs-blue-light); border-left:4px solid var(--ndcs-blue-primary); padding:14px; border-radius:8px; font-size:13px; line-height:1.4; margin-bottom:12px; color:var(--ndcs-blue-dark);">
+            <strong>Patient Process Lifecycle Integration:</strong><br>
+            Consolidates arrival registration with health declarations, and unifies fragmented milestones into a singular "One-Click Departure Package"[cite: 5].
+        </div>
+        <div style="background:var(--ndcs-blue-light); border-left:4px solid var(--ndcs-blue-primary); padding:14px; border-radius:8px; font-size:13px; line-height:1.4; margin-bottom:12px; color:var(--ndcs-blue-dark);">
+            <strong>Immersive Wayfinding Evolution:</strong><br>
+            Deploys live 3D AR light ribbons to guide spatial transitions and resolves the 46% queue alert failure rate via multimodal haptic prompts[cite: 5].
+        </div>
+        <div style="background:var(--ndcs-blue-light); border-left:4px solid var(--ndcs-blue-primary); padding:14px; border-radius:8px; font-size:13px; line-height:1.4; color:var(--ndcs-blue-dark);">
+            <strong>Proactive Human-Machine Collaboration:</strong><br>
+            Monitors spatial dwell times. A 45-second delay automatically reroutes nearby staff to establish an agile physical support desk[cite: 5].
+        </div>
+    </div>
+
+    <!-- Right Side: Universal Tech-Blue App Interface Simulator -->
+    <div class="phone-shell" id="globalPhoneRoot">
+
+        <!-- Scene 1: Patient Pre-Visit Intake Page -->
+        <div id="patient-pre" class="phone-screen active">
+            <div class="app-bar">NDCS Smart Portal</div>
+            <div style="padding: 15px;">
+                <div style="display:flex; justify-content:space-between; background:#E0F2F1; padding:12px; border-radius:12px; align-items:center; font-size:13px; border-left: 4px solid var(--ndcs-blue-primary);">
+                    <strong style="color:var(--ndcs-blue-dark);">Senior / Accessible Interface</strong>
+                    <input type="checkbox" id="seniorToggle" style="transform:scale(1.5);" onchange="handleSeniorToggle()">
+                </div>
+            </div>
+            
+            <div class="process-card">
+                <div style="font-weight:bold; font-size:16px; color:var(--ndcs-blue-dark);">Registered Consultation</div>
+                <div style="font-size:13px; color:#555; margin: 8px 0;">Today, 14:30 | Dr. Tan (Orthodontics Department)</div>
+                <div style="font-size:12px; color: var(--ndcs-blue-primary); font-weight:bold;">Status: Terminal Connection Ready</div>
+            </div>
+
+            <div style="text-align:center; padding: 25px 0;">
+                <div style="width:140px; height:140px; border:3px dashed var(--ndcs-blue-primary); background:white; margin:0 auto; display:flex; align-items:center; justify-content:center; color:var(--ndcs-blue-primary); font-size:13px; font-weight:bold;">[ QR / Singpass Hub ]</div>
+                <p style="font-size:12px; color:#666; margin-top:18px; padding:0 25px; line-height:1.4;">Scan barcode at any entrance pod to complete synchronized self-service check-in[cite: 5].</p>
+            </div>
+            <button class="btn-primary" style="margin-top:auto;" onclick="appNavigate('patient-queue')">CONFIRM HUB ARRIVAL SCAN</button>
+        </div>
+
+        <!-- Scene 2: Patient Wait Zone Dashboard Page -->
+        <div id="patient-queue" class="phone-screen">
+            <div class="app-bar">Waiting Zone Dashboard</div>
+            <div class="process-card" style="border-left-color: var(--alert-orange); text-align:center; padding:35px 15px;">
+                <div style="font-size:13px; text-transform:uppercase; color:#666; letter-spacing:1px;">Assigned Ticket Number</div>
+                <div style="font-size:52px; font-weight:bold; color:var(--ndcs-blue-dark); margin:12px 0;">A1773</div>
+                <div style="font-size:14px; font-weight:bold; color:var(--alert-orange);" id="queueStatusText">Current Serving: A1771 | 2 Patients Ahead</div>
+            </div>
+            
+            <div class="process-card" style="font-size:12px; color:#666; background:white;">
+                <strong>Multimodal Notification Scaffold:</strong><br>
+                When summoned, this terminal will emit high-intensity acoustic pings and continuous haptic buzzes to overcome spatial barriers[cite: 5].
+            </div>
+            
+            <button class="btn-primary" style="background-color:var(--alert-orange); margin-top:auto;" onclick="simulateDoctorCall()">TRIGGER CLINICAL CALL</button>
+        </div>
+
+        <!-- Scene 3: Patient Immersive AR Wayfinding Page (王宇婷课题：3D空间动态光轨) -->
+        <div id="patient-ar-nav" class="phone-screen">
+            <div class="ar-camera-view">
+                <!-- Upper Continual Pathing Card -->
+                <div class="floating-card" style="margin:15px;">
+                    <div style="font-size:12px; font-weight:bold; color:var(--ndcs-blue-primary); letter-spacing:0.5px;">VPS WEBXR NAVIGATION INFRASTRUCTURE</div>
+                    <div style="font-size:19px; font-weight:bold; margin:6px 0; color:var(--ndcs-blue-dark);">Follow Immersive Pathway</div>
+                    <div style="font-size:13px; color:#444;">Target Zone: <strong>Clinic 6 — Dental Chair 03</strong> (15m remaining)</div>
+                </div>
+
+                <!-- 3D Perspective Glowing Guide Path Animation -->
+                <div class="ar-3d-ribbon-container">
+                    <div class="ar-3d-ribbon-path"></div>
+                </div>
+
+                <!-- Critical Delay Catchment System -->
+                <div class="floating-card" style="margin:15px; border-left-color:var(--alert-orange); background:rgba(255,255,255,0.98);">
+                    <div style="font-size:12px; font-weight:bold; color:var(--alert-orange);">SPATIAL DRIFT BACKUP</div>
+                    <p style="font-size:11px; margin:4px 0 12px 0; color:#555; line-height:1.3;">If stagnation or intersection error exceeds 45s, a roving staff concierge is routed automatically[cite: 5].</p>
+                    <button style="width:100%; padding:11px; background:var(--alert-orange); color:white; border:none; border-radius:10px; font-weight:bold; cursor:pointer;" onclick="simulate45sStagnation()">TRIGGER 45s STAGNATION TIMEOUT</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scene 4: Doctor Terminal Portal Screen -->
+        <div id="doctor-desk" class="phone-screen">
+            <div class="app-bar" style="background:#455A64;">NDCS Physician Interface</div>
+            <div style="padding:15px;">
+                <div class="process-card" style="margin:0 0 15px 0; border-left-color:#455A64;">
+                    <strong style="color:#455A64;">Active Diagnostic Node</strong><br>
+                    <span style="font-size:14px; color:#444;">Patient Reference: #P088</span>
+                </div>
+                
+                <h4 style="margin:20px 0 8px 0; color:#333;">Authorize Checkout Pipeline:</h4>
+                <label style="display:block; margin:10px 0; font-size:13px; color:#555;"><input type="checkbox" checked disabled> Push E-Prescription to Central Pharmacy</label>
+                <label style="display:block; margin:10px 0; font-size:13px; color:#555;"><input type="checkbox" checked disabled> Compile Medisave Audit & Account Invoice</label>
+                <label style="display:block; margin:10px 0; font-size:13px; color:#555;"><input type="checkbox" checked disabled> Register 2-Month Scheduled Re-Appointment</label>
+            </div>
+            <button class="btn-primary" style="background-color:#455A64; margin-top:auto;" onclick="doctorAuthorizePackage()">DISPATCH ONE-CLICK DEPARTURE PACKET</button>
+        </div>
+
+        <!-- Scene 5: Staff Roving Tablet Concierge Screen -->
+        <div id="staff-tablet" class="phone-screen">
+            <div class="app-bar" style="background-color: var(--alert-orange);">NDCS Roving Concierge Node</div>
+            <div style="padding:15px;">
+                <div style="font-size:13px; color:#666; margin-bottom:15px;">Monistered Zone: Level 3 Sub-Waiting Hubs</div>
+                
+                <div style="border:1px solid #e2e8f0; border-radius:14px; padding:14px; background:white; margin-bottom:12px; font-size:13px; box-shadow:var(--card-shadow);">
+                    <strong>Patient #P012 (Standard Profile)</strong><br>
+                    <span style="color:var(--success-green); font-size:11px; font-weight:bold;">● Active Wayfinding - Target Node Locked</span>
+                </div>
+
+                <div id="staffRiskBox" style="border:1px solid #ddd; border-radius:14px; padding:14px; background:white; font-size:13px; transition:all 0.4s; box-shadow:var(--card-shadow);">
+                    <strong id="riskBoxName">Patient #P088 (Accessible Profile)</strong><br>
+                    <span id="riskBoxStatus" style="color:var(--success-green); font-size:11px; font-weight:bold;">● Stationary - Inside Safe Threshold</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scene 6: Patient Terminal - One-Click Departure Package (刘律课题：终点流程合并) -->
+        <div id="patient-post" class="phone-screen">
+            <div class="app-bar">One-Click Departure Package</div>
+            
+            <div class="process-card" style="border-left-color: var(--success-green); background:#E8F5E9; margin-bottom:5px;">
+                <div style="font-weight:bold; color:var(--success-green); font-size:15px;">✓ Clinical Consultation Complete</div>
+                <div style="font-size:12px; color:#555; margin-top:2px;">Your unified post-diagnostic care package is ready[cite: 5].</div>
+            </div>
+
+            <div class="process-card">
+                <strong style="color:var(--ndcs-blue-dark);">1. Financial Settlement Pipeline</strong>
+                <div style="font-size:13px; margin-top:5px; color:#444;">Outstanding Due: <span style="font-weight:bold; color:var(--ndcs-blue-dark);">$45.50</span> <small style="color:var(--success-green); font-weight:bold;">(Subsidies Settled)</small></div>
+            </div>
+
+            <div class="process-card">
+                <strong style="color:var(--ndcs-blue-dark);">2. Pharmacy Dispensing Automation</strong>
+                <div style="font-size:13px; margin-top:5px; color:#444;">Status: <span style="color:var(--alert-orange); font-weight:bold;">Dispensing Packages Ready</span></div>
+                <div style="font-size:11px; color:#666; margin-top:3px;">Pickup Counter: <strong>Block A, Level 2 Central Pharmacy</strong></div>
+            </div>
+
+            <div class="process-card">
+                <strong style="color:var(--ndcs-blue-dark);">3. Auto-Scheduled Re-Appointment</strong>
+                <div style="font-size:13px; margin-top:5px; color:#444;">Next Milestone: <strong>September 14, 2026 at 10:00 AM</strong></div>
+                <div style="font-size:11px; color:#666; margin-top:3px;">Department Zone: Orthodontics Review Pod 04</div>
+            </div>
+
+            <button class="btn-primary" style="background-color:var(--success-green); margin-top:auto;" onclick="alert('Account finalization approved. Digital receipt synced to Singpass. Immersive exit routing active.')">SLIDE TO SETTLE & DEPART</button>
+        </div>
+
+        <!-- Global Proactive Human-Machine Intervention Overlay -->
+        <div class="dispatch-popup" id="globalDispatchPopup">
+            <div class="dispatch-card">
+                <div style="font-size:42px; margin-bottom:5px;">⚠️</div>
+                <h3 style="margin:0 0 10px 0; color:var(--alert-orange); font-size:17px;">Proactive Handoff Dispatched</h3>
+                <p style="font-size:13px; color:#444; margin-bottom:20px; line-height:1.4;"><strong>Patient #P088 (Accessible Profile)</strong> has lingered at Level 3 Hub Intersection for <strong>45 seconds</strong>. Technical failure suspected. Staff dispatch mandated[cite: 5].</p>
+                <button class="btn-primary" style="background: var(--alert-orange); margin:0; width:100%;" onclick="acceptStaffDispatch()">CONFIRM DISPATCH & GENERATE ROUTE</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // High-density view matrix switcher
+        function devSwitch(screenId) {
+            document.querySelectorAll('.phone-screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.debug-tag').forEach(t => t.classList.remove('active'));
+            document.getElementById('globalDispatchPopup').style.display = 'none';
+            document.getElementById(screenId).classList.add('active');
+
+            if(screenId === 'patient-pre') document.getElementById('tag-p').classList.add('active');
+            if(screenId === 'patient-queue') document.getElementById('tag-q').classList.add('active');
+            if(screenId === 'patient-ar-nav') document.getElementById('tag-ar').classList.add('active');
+            if(screenId === 'doctor-desk') document.getElementById('tag-d').classList.add('active');
+            if(screenId === 'staff-tablet') document.getElementById('tag-s').classList.add('active');
+            if(screenId === 'patient-post') document.getElementById('tag-po').classList.add('active');
+        }
+
+        function appNavigate(screenId) {
+            devSwitch(screenId);
+        }
+
+        // Inclusive UX Toggle Trigger
+        function handleSeniorToggle() {
+            const isChecked = document.getElementById('seniorToggle').checked;
+            const phoneRoot = document.getElementById('globalPhoneRoot');
+            if (isChecked) {
+                phoneRoot.classList.add('senior-accessible-mode');
+            } else {
+                phoneRoot.classList.remove('senior-accessible-mode');
+            }
+        }
+
+        // Multimodal Summoning Trigger Simulation
+        function simulateDoctorCall() {
+            document.getElementById('queueStatusText').innerHTML = "🚨 <strong>PROMPT: PROCEED TO CLINIC 6</strong>";
+            document.getElementById('queueStatusText').style.color = "var(--singhealth-burgundy)";
+            
+            alert("[MULTIMODAL SUMMONING ENGAGED]\nTerminal executes synchronized acoustic chimes and intensive mobile haptic buzzes, actively breaking age-related sensory boundaries to collapse the observed 46% queue alert failure rate[cite: 5]. Activating AR pathfinder viewport...");
+            
+            appNavigate('patient-ar-nav');
+        }
+
+        // 45s Delay Boundary Breakpoint Simulation
+        function simulate45sStagnation() {
+            alert("Executing Critical Boundary Evaluation: User demonstrates spatial confusion for >45s. WebXR interface halts automated tracking and initializes proactive handoff to roving personnel tablet...[cite: 5]");
+            
+            devSwitch('staff-tablet');
+            
+            const riskBox = document.getElementById('staffRiskBox');
+            riskBox.style.borderColor = 'var(--alert-orange)';
+            riskBox.style.backgroundColor = '#FFF3E0';
+            document.getElementById('riskBoxStatus').innerHTML = "⚠️ <strong>CRITICAL STAGNATION: Lvl 3 Intersect Blockage (>45s)</strong>";
+            document.getElementById('riskBoxStatus').style.color = 'var(--alert-orange)';
+
+            setTimeout(() => {
+                document.getElementById('globalDispatchPopup').style.display = 'flex';
+            }, 1000);
+        }
+
+        // Concierge Claims the Distress Incident
+        function acceptStaffDispatch() {
+            document.getElementById('globalDispatchPopup').style.display = 'none';
+            alert("Incidence confirmed! System maps staff routing to patient's coordinate matrix. Routing concierge immediately. Advancing scenario matrix to Physician Terminal...");
+            devSwitch('doctor-desk');
+        }
+
+        // Physician Finalizes and Syncs Departure Package
+        function doctorAuthorizePackage() {
+            alert("Physician signs off patient logs. Central pharmacy queue initializes, insurance accounting compiles, and next consultation date secures. Departure Bundle dispatched to user app!");
+            devSwitch('patient-post');
+        }
+    </script>
+</body>
+</html>
